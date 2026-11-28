@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inline-Tricktonary</title>
+<meta name="description" content="Inline-Tricktonary – a video dictionary of inline skating tricks, sorted by category, with difficulty levels and alternative names.">
+<meta name="theme-color" content="#0e1116">
+<style>
+  :root {
+    --bg: #0e1116;
+    --surface: #171c24;
+    --surface-2: #1f2631;
+    --border: #2a3342;
+    --text: #e8edf4;
+    --muted: #93a0b4;
+    --accent: #22d3ee;
+    --accent-ink: #04222a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+  a { color: var(--accent); }
+
+  /* Header */
+  header {
+    padding: 28px 16px 8px;
+    text-align: center;
+  }
+  .logo {
+    margin: 0;
+    font-size: clamp(1.8rem, 6vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--accent); }
+  .tagline {
+    margin: 6px auto 0;
+    max-width: 560px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  /* Category menu */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(14, 17, 22, 0.92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    margin-top: 16px;
+  }
+  .nav-inner {
+    display: flex;
+    gap: 8px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .nav-inner::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-current="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+  }
+  .chip .count {
+    opacity: 0.65;
+    font-size: 0.8em;
+    margin-left: 4px;
+  }
+  @media (min-width: 900px) {
+    .nav-inner { flex-wrap: wrap; justify-content: center; overflow: visible; }
+  }
+
+  /* Main */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .toolbar h2 {
+    margin: 0;
+    font-size: clamp(1.3rem, 4vw, 1.8rem);
+  }
+  .filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  select {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+  }
+
+  /* Cards */
+  .grid {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .player {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+  .player iframe,
+  .player .play {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .play {
+    appearance: none;
+    padding: 0;
+    cursor: pointer;
+    background: linear-gradient(135deg, #1b2431, #0b0f15);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .play img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.85;
+    transition: opacity 0.15s, transform 0.3s;
+  }
+  .play:hover img { opacity: 1; transform: scale(1.03); }
+  .play .icon {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  }
+  .play .icon::after {
+    content: "";
+    margin-left: 5px;
+    border-style: solid;
+    border-width: 11px 0 11px 18px;
+    border-color: transparent transparent transparent var(--accent-ink);
+  }
+  .play:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+  .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .info h3 { margin: 0; font-size: 1.1rem; line-height: 1.3; }
+  .badge {
+    flex: 0 0 auto;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+  }
+  .lvl-Beginner     { color: #4ade80; }
+  .lvl-Intermediate { color: #facc15; }
+  .lvl-Advanced     { color: #fb923c; }
+  .lvl-Expert       { color: #f87171; }
+  .alt { margin: 0; color: var(--muted); font-size: 0.9rem; }
+  .alt strong { color: var(--text); font-weight: 600; }
+  .tutorial {
+    align-self: flex-start;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 6px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+  }
+  .tutorial:hover { background: var(--accent); color: var(--accent-ink); }
+
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: var(--muted);
+    padding: 48px 16px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+  }
+
+  .notice {
+    margin: 28px 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 16px 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer a { color: var(--muted); margin: 0 8px; }
+  footer a:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="logo">Inline-<span>Tricktonary</span></h1>
+  <p class="tagline">A video dictionary of inline skating tricks. Pick a category and press play.</p>
+</header>
+
+<nav aria-label="Trick categories">
+  <div class="nav-inner" id="nav"></div>
+</nav>
+
+<main>
+  <div class="toolbar">
+    <h2 id="cat-title"></h2>
+    <label class="filter">Difficulty
+      <select id="level">
+        <option value="">All levels</option>
+      </select>
+    </label>
+  </div>
+  <div class="grid" id="grid" aria-live="polite"></div>
+  <p class="notice">Videos are only loaded from YouTube after you click play. See the <a href="privacy.html">Privacy Policy</a>.</p>
+</main>
+
+<footer>
+  <a href="impressum.html">Legal Notice</a>
+  <a href="privacy.html">Privacy Policy</a>
+</footer>
+
+<script>
+/* ==========================================================
+   CONFIGURATION – this is the only part you need to edit
+   ========================================================== */
+
+// true  = show YouTube preview images (nicer, but loads images from YouTube servers)
+// false = show a neutral placeholder; nothing is loaded from YouTube until the user clicks play
+const USE_THUMBNAILS = true;
+
+const LEVELS = ["Beginner", "Intermediate", "Advanced", "Expert"];
+
+const CATEGORIES = [
+  { id: "grinds",   label: "Grinds" },
+  { id: "flips",    label: "Flips" },
+  { id: "wizard",   label: "Wizard" },
+  { id: "spins",    label: "Spins" },
+  { id: "slalom",   label: "Slalom" },
+  { id: "jam",      label: "Jam Skating" },
+  { id: "rhythm",   label: "Rhythm Skating" },
+  { id: "artistic", label: "Artistic Singles" },
+  { id: "freestyle",label: "(Ice) Freestyle" },
+  { id: "slides",   label: "Slides" },
+  { id: "multi",    label: "Multi-Person Tricks" },
+  { id: "grabs",    label: "Grabs" },
+  { id: "jumps",    label: "Jumps" },
+  { id: "hydro",    label: "Hydro Blading" }
+];
+
+/*
+  VIDEOS – one entry per video. To add a video, copy a block and fill it in.
+    category   : id from the list above
+    youtube    : the video ID (the part after /embed/ or after v=)
+    name       : main trick name
+    alt        : alternative names, e.g. ["Name 1", "Name 2"] (or [] for none)
+    difficulty : "Beginner" | "Intermediate" | "Advanced" | "Expert"
+    tutorial   : link to a tutorial, or "" for none (no link is shown then)
+*/
+const VIDEOS = [
+  {
+    category: "grinds",
+    youtube: "tDkZN2q7uHo",
+    name: "Example Grind (replace me)",
+    alt: [],
+    difficulty: "Beginner",
+    tutorial: ""
+  },
+  {
+    category: "flips",
+    youtube: "bls2PkAF7ww",
+    name: "Example Flip (replace me)",
+    alt: [],
+    difficulty: "Intermediate",
+    tutorial: ""
+  }
+];
+
+/* ==========================================================
+   APPLICATION CODE
+   ========================================================== */
+
+const navEl   = document.getElementById("nav");
+const gridEl  = document.getElementById("grid");
+const titleEl = document.getElementById("cat-title");
+const levelEl = document.getElementById("level");
+
+LEVELS.forEach(l => {
+  const o = document.createElement("option");
+  o.value = l;
+  o.textContent = l;
+  levelEl.appendChild(o);
+});
+
+function countFor(catId) {
+  return VIDEOS.filter(v => v.category === catId).length;
+}
+
+function currentCategoryId() {
+  const hash = decodeURIComponent(location.hash.replace("#", ""));
+  return CATEGORIES.some(c => c.id === hash) ? hash : CATEGORIES[0].id;
+}
+
+function buildNav() {
+  navEl.innerHTML = "";
+  CATEGORIES.forEach(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.dataset.id = c.id;
+    b.append(c.label);
+    const n = document.createElement("span");
+    n.className = "count";
+    n.textContent = countFor(c.id);
+    b.appendChild(n);
+    b.addEventListener("click", () => { location.hash = c.id; });
+    navEl.appendChild(b);
+  });
+}
+
+function makePlayer(video) {
+  const wrap = document.createElement("div");
+  wrap.className = "player";
+
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "play";
+  btn.setAttribute("aria-label", "Play video: " + video.name);
+
+  if (USE_THUMBNAILS) {
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.alt = "";
+    img.src = "https://i.ytimg.com/vi/" + encodeURIComponent(video.youtube) + "/hqdefault.jpg";
+    btn.appendChild(img);
+  }
+  const icon = document.createElement("span");
+  icon.className = "icon";
+  btn.appendChild(icon);
+
+  btn.addEventListener("click", () => {
+    const iframe = document.createElement("iframe");
+    iframe.src = "https://www.youtube-nocookie.com/embed/" +
+      encodeURIComponent(video.youtube) + "?autoplay=1&rel=0";
+    iframe.title = video.name;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    iframe.allowFullscreen = true;
+    wrap.replaceChildren(iframe);
+  });
+
+  wrap.appendChild(btn);
+  return wrap;
+}
+
+function makeCard(video) {
+  const card = document.createElement("article");
+  card.className = "card";
+  card.appendChild(makePlayer(video));
+
+  const info = document.createElement("div");
+  info.className = "info";
+
+  const row = document.createElement("div");
+  row.className = "title-row";
+  const h3 = document.createElement("h3");
+  h3.textContent = video.name;
+  row.appendChild(h3);
+  if (video.difficulty) {
+    const badge = document.createElement("span");
+    badge.className = "badge lvl-" + video.difficulty;
+    badge.textContent = video.difficulty;
+    row.appendChild(badge);
+  }
+  info.appendChild(row);
+
+  if (video.alt && video.alt.length) {
+    const p = document.createElement("p");
+    p.className = "alt";
+    const s = document.createElement("strong");
+    s.textContent = "Also known as: ";
+    p.append(s, video.alt.join(", "));
+    info.appendChild(p);
+  }
+
+  if (video.tutorial) {
+    const a = document.createElement("a");
+    a.className = "tutorial";
+    a.href = video.tutorial;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = "Tutorial ↗";
+    info.appendChild(a);
+  }
+
+  card.appendChild(info);
+  return card;
+}
+
+function render() {
+  const catId = currentCategoryId();
+  const cat = CATEGORIES.find(c => c.id === catId);
+  const level = levelEl.value;
+
+  titleEl.textContent = cat.label;
+  document.title = cat.label + " – Inline-Tricktonary";
+
+  navEl.querySelectorAll(".chip").forEach(chip => {
+    const active = chip.dataset.id === catId;
+    chip.setAttribute("aria-current", active ? "true" : "false");
+    if (active) chip.scrollIntoView({ inline: "center", block: "nearest" });
+  });
+
+  const list = VIDEOS.filter(v =>
+    v.category === catId && (!level || v.difficulty === level)
+  );
+
+  gridEl.replaceChildren();
+  if (!list.length) {
+    const e = document.createElement("div");
+    e.className = "empty";
+    e.textContent = level && countFor(catId)
+      ? "No tricks with this difficulty in this category."
+      : "No videos in this category yet – coming soon!";
+    gridEl.appendChild(e);
+    return;
+  }
+  list.forEach(v => gridEl.appendChild(makeCard(v)));
+}
+
+buildNav();
+window.addEventListener("hashchange", render);
+levelEl.addEventListener("change", render);
+render();
+</script>
+</body>
+</html>
